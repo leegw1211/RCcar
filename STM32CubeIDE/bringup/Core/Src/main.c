@@ -32,7 +32,10 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+/* === 부저 (능동 부저 / 디지털 부저모듈, GPIO ON/OFF) === */
+#define BUZZER_GPIO_PORT   GPIOE
+#define BUZZER_PIN         GPIO_PIN_9      /* Nucleo Arduino 라벨 D6 */
+#define BUZZER_ACTIVE_HIGH 1               /* 모듈이 반대로 동작하면 0 으로 바꾸기 */
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -83,7 +86,40 @@ static void MX_USB_OTG_FS_PCD_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+static void uart_print(const char *s)
+{
+    HAL_UART_Transmit(&huart3, (uint8_t *)s, strlen(s), HAL_MAX_DELAY);
+}
 
+/* ---- 부저: 능동 부저는 GPIO ON 하면 내부 발진기로 고정음이 남 ---- */
+static void Buzzer_Init(void)
+{
+    GPIO_InitTypeDef gi = {0};
+    __HAL_RCC_GPIOE_CLK_ENABLE();
+    gi.Pin   = BUZZER_PIN;
+    gi.Mode  = GPIO_MODE_OUTPUT_PP;
+    gi.Pull  = GPIO_NOPULL;
+    gi.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(BUZZER_GPIO_PORT, &gi);
+    HAL_GPIO_WritePin(BUZZER_GPIO_PORT, BUZZER_PIN,
+                      BUZZER_ACTIVE_HIGH ? GPIO_PIN_RESET : GPIO_PIN_SET);  /* OFF */
+}
+static void Buzzer_On(void)
+{
+    HAL_GPIO_WritePin(BUZZER_GPIO_PORT, BUZZER_PIN,
+                      BUZZER_ACTIVE_HIGH ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
+static void Buzzer_Off(void)
+{
+    HAL_GPIO_WritePin(BUZZER_GPIO_PORT, BUZZER_PIN,
+                      BUZZER_ACTIVE_HIGH ? GPIO_PIN_RESET : GPIO_PIN_SET);
+}
+static void Buzzer_Beep(uint32_t ms)
+{
+    Buzzer_On();
+    HAL_Delay(ms);
+    Buzzer_Off();
+}
 /* USER CODE END 0 */
 
 /**
@@ -122,18 +158,20 @@ int main(void)
   MX_USART3_UART_Init();
   /* MX_USB_OTG_FS_PCD_Init();  // UART 브링업엔 불필요 */
   /* USER CODE BEGIN 2 */
-
+  Buzzer_Init();
+  uart_print("\r\n=== Buzzer bring-up ===\r\n");
+  Buzzer_Beep(80); HAL_Delay(80); Buzzer_Beep(80);   /* 부팅 알림음: 삐-삐 */
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-      HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
-      HAL_GPIO_TogglePin(LD3_GPIO_Port, LD3_Pin);
+      HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);   /* 하트비트 */
 
-      HAL_UART_Transmit(&huart3, (uint8_t *)"hello F767!\r\n", 13, HAL_MAX_DELAY);
-      HAL_Delay(5000);
+      uart_print("beep\r\n");
+      Buzzer_Beep(80); HAL_Delay(80); Buzzer_Beep(80);   /* 삐-삐 */
+      HAL_Delay(2000);
 
     /* USER CODE END WHILE */
 
