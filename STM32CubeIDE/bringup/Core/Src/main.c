@@ -118,9 +118,9 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
-  MX_ETH_Init();
+  /* MX_ETH_Init();  // UART 브링업엔 불필요: RMII 클럭 없으면 여기서 타임아웃→Error_Handler로 멈춤 */
   MX_USART3_UART_Init();
-  MX_USB_OTG_FS_PCD_Init();
+  /* MX_USB_OTG_FS_PCD_Init();  // UART 브링업엔 불필요 */
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
@@ -129,6 +129,12 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+      HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);
+      HAL_GPIO_TogglePin(LD3_GPIO_Port, LD3_Pin);
+
+      HAL_UART_Transmit(&huart3, (uint8_t *)"hello F767!\r\n", 13, HAL_MAX_DELAY);
+      HAL_Delay(5000);
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
