@@ -1,0 +1,28 @@
+# ===== Build output (STM32CubeIDE / Eclipse) =====
+Debug/
+Release/
+**/Debug/
+**/Release/
+*.o
+*.d
+*.su
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# ===== Eclipse / CubeIDE workspace metadata (machine-specific) =====
+.metadata/
+**/.metadata/
+RemoteSystemsTempFiles/
+.recommenders/
+*.launch
+
+# ===== OS junk =====
+.DS_Store
+Thumbs.db
+*~
+
+# ===== Keep (do NOT ignore) =====
+# .ioc .project .cproject .mxproject .settings/ Core/ Drivers/ App/ *.ld shared/ docs/
